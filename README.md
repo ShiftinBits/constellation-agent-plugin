@@ -9,7 +9,9 @@ Constellation upgrades your AI agent from text search to code understanding. Thi
 | **MCP Server** | The `constellation` server exposes the `code_intel` tool for querying your code graph |
 | **Contextual Skills** | The agent automatically loads relevant knowledge, including proactive impact analysis before risky changes |
 
-## Skills
+## Features
+
+### Skills
 
 The agent activates specialized knowledge based on your questions:
 
@@ -44,7 +46,74 @@ Install this plugin with any client that supports the [Agent Plugins specificati
 
 Looking for a client-specific plugin instead? Constellation also ships native plugins for [Claude Code](https://github.com/ShiftinBits/constellation-claude), [Codex](https://github.com/ShiftinBits/constellation-codex), [Copilot](https://github.com/ShiftinBits/constellation-copilot), [Cursor](https://github.com/ShiftinBits/constellation-cursor), [Gemini](https://github.com/ShiftinBits/constellation-gemini), and [OpenCode](https://github.com/ShiftinBits/constellation-opencode).
 
+## Usage Examples
+
+### Check Your Setup
+
+```
+> Is Constellation working?
+
+Constellation Health Check
+===========================
+MCP Server:  OK
+API Auth:    OK
+Project:     TypeScript project
+Index:       1,247 files, 8,932 symbols
+
+All systems operational.
+```
+
+### Analyze Before Refactoring
+
+```
+> What's the impact of changing validateUser in src/auth/validator.ts?
+
+Symbol: validateUser (function)
+Risk Level: MEDIUM
+Files Affected: 12
+Direct Dependents: 34
+Impacted Test Files: 3
+
+Recommendations:
+- Update unit tests in auth.spec.ts
+- Check integration with UserController
+```
+
+### Find Dead Code
+
+```
+> Find unused functions in this codebase
+
+Found 7 orphaned functions:
+├── src/utils/legacy.ts
+│   ├── formatLegacyDate
+│   └── parseLegacyConfig
+├── src/helpers/deprecated.ts
+│   └── oldValidation
+...
+```
+
+### Understand Dependencies
+
+```
+> What does src/services/payment.service.ts depend on?
+
+Dependencies (12):
+├── Internal (8)
+│   ├── src/models/payment.model.ts
+│   ├── src/utils/currency.ts
+│   └── ...
+└── External (4)
+    ├── stripe
+    ├── lodash
+    └── ...
+
+No circular dependencies detected.
+```
+
 ## Troubleshooting
+
+### Common Issues
 
 | Issue | Solution |
 |-------|----------|
@@ -56,9 +125,9 @@ The `constellation-troubleshooting` skill includes a full error code reference.
 
 ## Documentation
 
-- [Constellation Documentation](https://docs.constellationdev.io) full platform documentation
-- [MCP Server](https://github.com/ShiftinBits/constellation-mcp) underlying MCP server
-- [Agent Plugins Specification](https://github.com/agentplugins/agent-plugins-spec) the packaging standard this plugin targets
+- [Constellation Documentation](https://docs.constellationdev.io) - Full platform documentation
+- [MCP Server](https://github.com/ShiftinBits/constellation-mcp) - Underlying MCP server
+- [Agent Plugins Specification](https://github.com/agentplugins/agent-plugins-spec) - The packaging standard this plugin targets
 
 ## License
 
