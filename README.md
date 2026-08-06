@@ -42,7 +42,7 @@ Agent: "Before renaming, let me analyze the potential impact..."
 
 Install this plugin with any client that supports the [Agent Plugins specification](https://agent-plugins.org). Installation steps vary by client; point yours at this repository or a local clone of it.
 
-Looking for a client-specific plugin instead? Constellation also ships native plugins for [Claude Code](https://github.com/ShiftinBits/constellation-claude), Codex, Copilot, Cursor, Gemini, and OpenCode.
+Looking for a client-specific plugin instead? Constellation also ships native plugins for [Claude Code](https://github.com/ShiftinBits/constellation-claude), [Codex](https://github.com/ShiftinBits/constellation-codex), [Copilot](https://github.com/ShiftinBits/constellation-copilot), [Cursor](https://github.com/ShiftinBits/constellation-cursor), [Gemini](https://github.com/ShiftinBits/constellation-gemini), and [OpenCode](https://github.com/ShiftinBits/constellation-opencode).
 
 ## Troubleshooting
 
@@ -57,7 +57,7 @@ The `constellation-troubleshooting` skill includes a full error code reference.
 ## Documentation
 
 - [Constellation Documentation](https://docs.constellationdev.io) full platform documentation
-- [MCP Server](https://github.com/shiftinbits/constellation-mcp) underlying MCP server
+- [MCP Server](https://github.com/ShiftinBits/constellation-mcp) underlying MCP server
 - [Agent Plugins Specification](https://github.com/agentplugins/agent-plugins-spec) the packaging standard this plugin targets
 
 ## License

@@ -14,7 +14,7 @@ Call the `code_intel` tool with this code, substituting the file path the user n
 ```javascript
 const [deps, circles] = await Promise.all([
   api.getDependencies({ filePath: "src/path/to/file.ts", depth: 2, includePackages: true }),
-  api.findCircularDependencies({ filePath: "src/path/to/file.ts", maxDepth: 5 })
+  api.findCircularDependencies({ filePath: "src/path/to/file.ts" })
 ]);
 return { dependencies: deps, circularDependencies: circles };
 ```

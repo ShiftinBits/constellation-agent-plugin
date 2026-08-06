@@ -18,6 +18,7 @@ return result;
 
 - Status: Connected
 - Authentication valid, project access confirmed
+- Note: run the full health check below, or `api.getCapabilities()`, to check indexing status
 
 **If error** (`result.success` is false), report based on error code:
 
@@ -35,13 +36,13 @@ return result;
 ## Full Health Check
 
 ```javascript
-const result = await api.getArchitectureOverview({ includeMetrics: true });
+const result = await api.getArchitectureOverview({});
 return {
   success: result.success,
   error: result.error,
-  project: result.data?.projectName,
-  files: result.data?.metrics?.totalFiles,
-  symbols: result.data?.metrics?.totalSymbols
+  primaryLanguage: result.data?.metadata?.primaryLanguage,
+  files: result.data?.metadata?.totalFiles,
+  symbols: result.data?.structure?.symbols?.total
 };
 ```
 
@@ -70,7 +71,7 @@ Constellation Health Check
 ===========================
 MCP Server:  OK
 API Auth:    OK
-Project:     <project name>
+Project:     <primaryLanguage> project
 Index:       <files> files, <symbols> symbols
 
 All systems operational.
