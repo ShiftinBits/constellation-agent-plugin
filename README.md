@@ -1,4 +1,4 @@
-# <img src="https://constellationdev.io/clawd-icon.svg" height="30"> Constellation Agent Plugin
+# <img src="assets/icon.svg" height="30"> Constellation Agent Plugin
 
 [![Agent Plugins](https://img.shields.io/badge/agent--plugins-1.0.0-blue.svg)](https://agent-plugins.org) [![MCP Server](https://img.shields.io/badge/mcp-@constellationdev/mcp-black.svg?logo=modelcontextprotocol)](https://github.com/ShiftinBits/constellation-mcp) [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-3DA639?logo=opensourceinitiative&logoColor=white)](LICENSE)
 
