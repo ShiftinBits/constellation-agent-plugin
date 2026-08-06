@@ -1,0 +1,23 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "constellation",
+	"version": "1.0.0",
+	"description": "Upgrade your AI agent from text search to code understanding.",
+	"author": {
+		"name": "ShiftinBits Inc",
+		"url": "https://constellationdev.io"
+	},
+	"homepage": "https://constellationdev.io",
+	"repository": "https://github.com/ShiftinBits/constellation-agent-plugin",
+	"license": "AGPL-3.0",
+	"keywords": [
+		"code-intelligence",
+		"code-analysis",
+		"dependency-analysis",
+		"impact-analysis",
+		"code-metadata",
+		"code-graph",
+		"mcp",
+		"constellation"
+	]
+}
