@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const { addressIsTrusted, hasAccessKey } = require('../hooks/access');
+const { addressIsTrusted, hasAccessKey, projectAddress } = require('../hooks/access');
 const { KEY, KEY_FILE, homeWithKeyFile, project, tmpDir } = require('./helpers');
 
 const posixOnly = { skip: process.platform === 'win32' };
@@ -99,7 +99,14 @@ describe('the key file', () => {
 
   test('a relative home directory is not used', () => {
     const home = homeWithKeyFile();
-    assert.strictEqual(fileCounts(path.relative(process.cwd(), home)), false);
+    const cwd = process.cwd();
+    // From there, because on Windows a folder on another drive has no relative path.
+    process.chdir(path.dirname(home));
+    try {
+      assert.strictEqual(fileCounts(path.basename(home)), false);
+    } finally {
+      process.chdir(cwd);
+    }
   });
 });
 
@@ -146,7 +153,18 @@ describe('addressIsTrusted', () => {
     for (const content of ['{', '[]', 'null', '"x"']) {
       fs.writeFileSync(path.join(root, 'constellation.json'), content);
       assert.strictEqual(addressIsTrusted(root, {}), false, content);
+      assert.strictEqual(projectAddress(root, {}), 'unusable', content);
     }
+  });
+
+  test('a file of more than 1 MB is not trusted, one of exactly 1 MB is read', () => {
+    const root = project(null);
+    const file = path.join(root, 'constellation.json');
+    fs.writeFileSync(file, '{}'.padEnd(1024 * 1024));
+    assert.strictEqual(addressIsTrusted(root, {}), true);
+    fs.writeFileSync(file, '{}'.padEnd(1024 * 1024 + 1));
+    assert.strictEqual(addressIsTrusted(root, {}), false);
+    assert.strictEqual(projectAddress(root, {}), 'unusable');
   });
 
   test('a link to an endless file is not read', posixOnly, () => {

@@ -72,29 +72,40 @@ function originOf(address) {
 }
 
 /**
- * True unless the project at `dir` sends its requests, and the access key with
- * them, to an address the user did not choose. A cloned repository can name
- * any server in its constellation.json, so only the default API and the user's
- * own CONSTELLATION_API_URL count as chosen. Like the server, this reads the
- * constellation.json at the git root, not the nearest one. Without that file
- * the server sends nothing.
+ * What the constellation.json of the project at `dir` says about the address
+ * that gets the requests, and the access key with them:
+ *
+ * - `trusted`: the default API or the user's own CONSTELLATION_API_URL. Also
+ *   without the file, because the server then sends nothing.
+ * - `unknown`: any other address. A cloned repository can name any server. The
+ *   server ignores it when CONSTELLATION_API_URL is set, but a host may pass
+ *   that variable to the hooks and not to the server.
+ * - `unusable`: the file cannot be read, is too large or is not a JSON object.
+ *
+ * Like the server, this reads the file at the git root, not the nearest one.
  */
-function addressIsTrusted(dir, env = process.env) {
+function projectAddress(dir, env = process.env) {
   const root = gitRoot(dir);
-  if (root === null) return true;
+  if (root === null) return 'trusted';
   const file = path.join(root, PROJECT_FILE);
   let config;
   try {
     const stats = fs.statSync(file);
-    if (!stats.isFile() || stats.size > MAX_PROJECT_FILE_BYTES) return false;
+    if (!stats.isFile() || stats.size > MAX_PROJECT_FILE_BYTES) return 'unusable';
     config = JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch (error) {
-    return error.code === 'ENOENT';
+    return error.code === 'ENOENT' ? 'trusted' : 'unusable';
   }
-  if (!isRecord(config)) return false;
-  if (!config.apiUrl) return true;
+  if (!isRecord(config)) return 'unusable';
+  if (!config.apiUrl) return 'trusted';
   const origin = typeof config.apiUrl === 'string' ? originOf(config.apiUrl) : null;
-  return origin !== null && (origin === DEFAULT_API_URL || origin === originOf(env.CONSTELLATION_API_URL));
+  const isChosen = origin !== null && (origin === DEFAULT_API_URL || origin === originOf(env.CONSTELLATION_API_URL));
+  return isChosen ? 'trusted' : 'unknown';
 }
 
-module.exports = { addressIsTrusted, hasAccessKey };
+/** True only for `trusted`: an unusable file is no reason to trust a project. */
+function addressIsTrusted(dir, env = process.env) {
+  return projectAddress(dir, env) === 'trusted';
+}
+
+module.exports = { addressIsTrusted, hasAccessKey, projectAddress };

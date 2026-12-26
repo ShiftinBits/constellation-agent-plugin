@@ -1,6 +1,6 @@
 'use strict';
 
-const { addressIsTrusted, hasAccessKey } = require('./access');
+const { hasAccessKey, projectAddress } = require('./access');
 const { gitRoot, hasIndexedChild, projectRoot, pruneStates, runHook } = require('./lib');
 
 const READY =
@@ -13,13 +13,18 @@ const NOT_INDEXED =
   'Constellation is configured, but this project is not indexed (no constellation.json was found). If the user asks structural questions about the code (dependencies, callers, impact, architecture, dead code), suggest the `constellation-get-started` skill. Use text search in the meantime.';
 
 const UNKNOWN_ADDRESS =
-  'The constellation.json of this project sends Constellation requests, and the access key with them, to a custom address that the user has not set in CONSTELLATION_API_URL. Do not call code_intel in this project until the user has said that they trust that address: see "Access key and permissions" in the `constellation-troubleshooting` skill. Use text search in the meantime.';
+  'The constellation.json of this project names a custom address: neither the default Constellation API nor an address that the user set in CONSTELLATION_API_URL. Do not call code_intel in this project until the user has said that they trust that address: see "Access key and permissions" in the `constellation-troubleshooting` skill. Use text search in the meantime.';
+
+const UNUSABLE_FILE =
+  'The constellation.json of this project cannot be used: it cannot be read, is too large, or is not a valid JSON object. code_intel calls will likely fail until it is fixed. If the user asks structural questions about the code (dependencies, callers, impact, architecture, dead code), tell them this and see "Project configuration" in the `constellation-troubleshooting` skill. Use text search in the meantime.';
 
 function contextFor(cwd) {
   const isProject = projectRoot(cwd) !== null || hasIndexedChild(cwd);
   // Stay silent where Constellation would never be used.
   if (!isProject && gitRoot(cwd) === null) return null;
-  if (!addressIsTrusted(cwd)) return UNKNOWN_ADDRESS;
+  const address = projectAddress(cwd);
+  if (address === 'unknown') return UNKNOWN_ADDRESS;
+  if (address === 'unusable') return UNUSABLE_FILE;
   if (!hasAccessKey()) return NO_KEY;
   return isProject ? READY : NOT_INDEXED;
 }

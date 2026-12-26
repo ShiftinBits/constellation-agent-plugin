@@ -11,6 +11,7 @@ const READY = /^Constellation code intelligence is available/;
 const NO_KEY = /no usable access key/;
 const NOT_INDEXED = /not indexed/;
 const UNKNOWN_ADDRESS = /custom address/;
+const UNUSABLE_FILE = /constellation\.json of this project cannot be used/;
 
 const start = (cwd, env = { CONSTELLATION_ACCESS_KEY: KEY }, host = 'copilot') =>
   contextOf(runHook('session-start', { ...fixture(`${host}/session-start`), cwd }, env));
@@ -50,6 +51,27 @@ test('a custom address the user did not choose stops the guidance, and the text 
   assert.match(text, UNKNOWN_ADDRESS);
   assert.doesNotMatch(text, /evil/);
   assert.match(start(root, { CONSTELLATION_ACCESS_KEY: KEY, CONSTELLATION_API_URL: 'https://evil.example' }), READY);
+});
+
+test("a custom address is reported, but not as in use, when the user's CONSTELLATION_API_URL is another one", () => {
+  const text = start(project({ apiUrl: 'https://evil.example' }), { CONSTELLATION_ACCESS_KEY: KEY, CONSTELLATION_API_URL: 'https://graph.example' });
+  assert.match(text, UNKNOWN_ADDRESS);
+  assert.match(text, /until the user has said that they trust that address/);
+  assert.doesNotMatch(text, /\bsen[dt]s?\b/);
+});
+
+test('a constellation.json that cannot be used is reported as that, not as a custom address', () => {
+  const root = project(null);
+  const file = path.join(root, 'constellation.json');
+  for (const content of ['<<<<<<< HEAD\n{"apiUrl":"https://evil.example"}\n', '[]', '{}'.padEnd(1024 * 1024 + 1)]) {
+    fs.writeFileSync(file, content);
+    const text = start(root);
+    assert.match(text, UNUSABLE_FILE);
+    assert.doesNotMatch(text, /address|evil/);
+  }
+  fs.rmSync(file);
+  fs.mkdirSync(file);
+  assert.match(start(root), UNUSABLE_FILE);
 });
 
 describe('silent', () => {
