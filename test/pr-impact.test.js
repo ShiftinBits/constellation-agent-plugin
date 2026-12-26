@@ -59,6 +59,7 @@ for (const [kind, name, skip] of [
   ['a C1 control character', 'a\u0085b.js'],
   ['a format character', 'a\u202eb.js'],
   ['a zero-width character', 'a\u200bb.js'],
+  ['an invisible variation selector', 'a\u{E0100}b.js'],
   ['a line separator', 'a\u2028b.js'],
   ['a paragraph separator', 'a\u2029b.js'],
   ['more than 200 characters', 'a'.repeat(201)],
@@ -168,6 +169,9 @@ test('git runs three times for gh pr create, and not at all for unrelated comman
   const log = path.join(bin, 'calls');
   const realGit = execFileSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
   fs.writeFileSync(path.join(bin, 'git'), `#!/bin/sh\necho "$@" >> "${log}"\nexec "${realGit}" "$@"\n`, { mode: 0o755 });
+  // The first start of a new program can be slow, and the hook gives git little time.
+  execFileSync(path.join(bin, 'git'), ['--version']);
+  fs.rmSync(log);
   const env = { PATH: `${bin}${path.delimiter}${process.env.PATH}` };
   for (const command of ['git status', 'git pull', 'ls', 'gh pr list', 'npm test']) assert.strictEqual(call(root, command, env), null, command);
   assert.strictEqual(fs.existsSync(log), false);

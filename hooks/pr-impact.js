@@ -7,8 +7,8 @@ const { absolute, projectRoot } = require('./lib');
 
 const MAX_FILES = 50;
 const MAX_NAME_LENGTH = 200;
-/** A backtick, a control or format character, or a line or paragraph separator, which would end the list item or hide text in it. */
-const UNLISTABLE = /[`\p{C}\p{Zl}\p{Zp}]/u;
+/** A backtick, a control, format or other invisible character, or a line or paragraph separator, which would end the list item or hide text in it. */
+const UNLISTABLE = /[`\p{C}\p{DI}\p{Zl}\p{Zp}]/u;
 const BODY_FILE_CAP = 64 * 1024;
 const IMPACT_HEADING = /^ {0,3}#{1,3}[ \t]+Impact[ \t]*#*[ \t]*$/im;
 const ORIGIN = 'refs/remotes/origin/';
