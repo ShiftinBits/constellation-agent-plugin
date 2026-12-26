@@ -1,0 +1,21 @@
+{
+  "hook_event_name": "PreToolUse",
+  "session_id": "session-1",
+  "cwd": "/work/project",
+  "tool_use_id": "call-1",
+  "tool_name": "MCP:code_intel",
+  "tool_input": {
+    "code": "return await api.searchSymbols({ query: 'UserService' });",
+    "cwd": "/work/project"
+  },
+  "tool_profile": {
+    "name": "mcp",
+    "input": {
+      "name": "code_intel",
+      "arguments": {
+        "code": "return await api.searchSymbols({ query: 'UserService' });",
+        "cwd": "/work/project"
+      }
+    }
+  }
+}

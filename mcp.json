@@ -1,10 +1,10 @@
 {
-	"$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+	"$schema": "https://agent-plugins.org/schemas/1.1.0/mcp.schema.json",
 	"mcpServers": {
 		"constellation": {
 			"type": "stdio",
 			"command": "npx",
-			"args": ["-y", "@constellationdev/mcp@latest"]
+			"args": ["-y", "@constellationdev/mcp@latest", "--no-skills"]
 		}
 	}
 }

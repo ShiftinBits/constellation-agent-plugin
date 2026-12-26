@@ -1,0 +1,12 @@
+{
+  "hook_event_name": "PreToolUse",
+  "session_id": "session-1",
+  "cwd": "/work/project",
+  "tool_use_id": "call-2",
+  "tool_name": "run_command",
+  "tool_input": {
+    "CommandLine": "grep -rn UserService .",
+    "WaitMsBeforeAsync": 5000,
+    "toolSummary": "Search"
+  }
+}

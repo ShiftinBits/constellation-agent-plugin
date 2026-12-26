@@ -1,0 +1,16 @@
+{
+  "hook_event_name": "PreToolUse",
+  "session_id": "session-1",
+  "cwd": "/work/project",
+  "tool_use_id": "call-4",
+  "tool_name": "view",
+  "tool_input": {
+    "path": "/work/project/src/a.ts"
+  },
+  "tool_profile": {
+    "name": "file.read",
+    "input": {
+      "path": "/work/project/src/a.ts"
+    }
+  }
+}

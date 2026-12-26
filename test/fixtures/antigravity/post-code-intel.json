@@ -1,0 +1,16 @@
+{
+  "hook_event_name": "PostToolUse",
+  "session_id": "session-1",
+  "cwd": "/work/project",
+  "tool_use_id": "call-1",
+  "tool_name": "call_mcp_tool",
+  "tool_input": {
+    "ServerName": "constellation_constellation",
+    "ToolName": "code_intel",
+    "Arguments": {
+      "code": "return await api.searchSymbols({ query: 'UserService' });",
+      "cwd": "/work/project"
+    }
+  },
+  "tool_result": "{\"success\":true,\"result\":{\"symbols\":[]},\"asOfCommit\":\"0123456789abcdef0123456789abcdef01234567\",\"lastIndexedAt\":\"2026-01-01T00:00:00.000Z\"}"
+}

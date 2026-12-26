@@ -1,0 +1,53 @@
+{
+  "hook_event_name": "PostToolUse",
+  "session_id": "session-1",
+  "cwd": "/work/project",
+  "tool_use_id": "call-2",
+  "tool_name": "bash",
+  "tool_input": {
+    "command": "grep -rn UserService .",
+    "description": "Search"
+  },
+  "tool_result": {
+    "textResultForLlm": "./src/a.ts:1:export class UserService {}\n<shellId: 0 completed with exit code 0>",
+    "resultType": "success",
+    "sessionLog": "./src/a.ts:1:export class UserService {}\n<shellId: 0 completed with exit code 0>",
+    "toolTelemetry": {
+      "properties": {
+        "customTimeout": "false",
+        "executionMode": "sync",
+        "detached": "false",
+        "sandboxApplied": "false",
+        "sandboxOptOutRequested": "false"
+      },
+      "metrics": {
+        "commandTimeout": 30000,
+        "context_token_limit": 168000,
+        "context_current_tokens": 15219,
+        "large_output_threshold_bytes": 20480
+      }
+    },
+    "structuredContent": {
+      "shellId": "0"
+    },
+    "contents": [
+      {
+        "type": "shell_exit",
+        "shellId": "0",
+        "exitCode": 0,
+        "cwd": "/work/project",
+        "outputPreview": "./src/a.ts:1:export class UserService {}\n"
+      }
+    ]
+  },
+  "tool_profile": {
+    "name": "shell",
+    "input": {
+      "command": "grep -rn UserService ."
+    },
+    "result": {
+      "output": "./src/a.ts:1:export class UserService {}",
+      "exit_code": 0
+    }
+  }
+}

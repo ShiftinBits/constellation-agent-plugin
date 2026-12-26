@@ -1,0 +1,14 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.1.0/hooks.schema.json",
+	"hooks": {
+		"SessionStart": [
+			{ "command": "node", "args": ["${PLUGIN_ROOT}/hooks/session-start.js"] }
+		],
+		"PreToolUse": [
+			{ "command": "node", "args": ["${PLUGIN_ROOT}/hooks/pre-tool-use.js"] }
+		],
+		"PostToolUse": [
+			{ "command": "node", "args": ["${PLUGIN_ROOT}/hooks/post-tool-use.js"] }
+		]
+	}
+}
