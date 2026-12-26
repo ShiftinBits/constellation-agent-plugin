@@ -28,7 +28,7 @@ CI runs all three on Linux, macOS and Windows.
 
 The skills come from `constellation-mcp`, at the commit in `skills.lock.json`. To update them:
 
-1. Check out the new `constellation-mcp` commit. It must be on `main`.
+1. Check out the new `constellation-mcp` commit. It must be on `main`; CI checks this.
 2. Run the export command above without `--check`. Delete any file it lists as extra.
 3. Put the full commit hash in `skills.lock.json`, and commit both together.
 

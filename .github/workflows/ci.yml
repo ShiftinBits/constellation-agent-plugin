@@ -20,6 +20,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -43,7 +45,17 @@ jobs:
           repository: ShiftinBits/constellation-mcp
           ref: ${{ steps.skills.outputs.commit }}
           path: .ci/constellation-mcp
+          fetch-depth: 0
           persist-credentials: false
+
+      # The next step runs a script from this commit, so it must be reviewed and merged code.
+      - name: Check that the locked commit is on main
+        shell: bash
+        env:
+          COMMIT: ${{ steps.skills.outputs.commit }}
+        run: |
+          git -C .ci/constellation-mcp merge-base --is-ancestor "$COMMIT" origin/main ||
+            { echo "The commit in skills.lock.json is not on the main branch of constellation-mcp"; exit 1; }
 
       - name: Check the generated skills
         run: node .ci/constellation-mcp/scripts/export-skills.mjs --host agent-plugin --out skills --check
