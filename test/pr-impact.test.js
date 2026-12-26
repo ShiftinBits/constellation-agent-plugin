@@ -6,7 +6,7 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { commitFile, git, project, session, shell, tmpDir } = require('./helpers');
+const { commitFile, git, posix, project, session, shell, tmpDir } = require('./helpers');
 
 /** An indexed git repository on a feature branch that changes `files` against main. */
 function repo(files = ['src/a.js', 'src/b.js']) {
@@ -20,9 +20,6 @@ function repo(files = ['src/a.js', 'src/b.js']) {
 function call(root, command, env = {}) {
   return session({ CONSTELLATION_PR_IMPACT: 'inform', ...env })(shell(root, command));
 }
-
-/** Paths as a user writes them in a shell line. */
-const posix = (file) => file.split(path.sep).join('/');
 
 test('inform mode gives a ready-to-paste Impact section listing the changed files', () => {
   const text = call(repo(), 'gh pr create --title T');
@@ -41,6 +38,59 @@ test('the file list is capped at 50 with a count of the rest', () => {
   const text = call(root, 'gh pr create');
   assert.match(text, /- \+3 more/);
   assert.strictEqual(text.match(/^- `/gm).length, 50);
+});
+
+/** Commits a file by name only, without creating it, because not every file system accepts every name. */
+function commitName(root, name) {
+  git(root, 'update-index', '--add', '--cacheinfo', `100644,${git(root, 'rev-parse', 'HEAD:README.md')},${name}`);
+  git(root, 'commit', '-q', '-m', 'name');
+}
+
+/** The lines of the file list in a section. */
+const listOf = (text) => text.split('Changed files:\n')[1].split('\n');
+const leftOut = (count) => `- ${count} not listed, because the name is too long or has special characters`;
+
+const windows = process.platform === 'win32';
+for (const [kind, name, skip] of [
+  ['a backtick', 'a`b.js'],
+  // Git for Windows refuses these two.
+  ['a line break', 'a\n\nb.js', windows],
+  ['an escape character', 'a\x1bb.js', windows],
+  ['a C1 control character', 'a\u0085b.js'],
+  ['a format character', 'a\u202eb.js'],
+  ['a zero-width character', 'a\u200bb.js'],
+  ['a line separator', 'a\u2028b.js'],
+  ['a paragraph separator', 'a\u2029b.js'],
+  ['more than 200 characters', 'a'.repeat(201)],
+]) {
+  test(`a file name with ${kind} is counted, not listed`, { skip }, () => {
+    const root = repo(['src/a.js']);
+    commitName(root, name);
+    assert.deepStrictEqual(listOf(call(root, 'gh pr create')), ['- `src/a.js`', leftOut(1)]);
+  });
+}
+
+test('a file name of exactly 200 characters is listed', () => {
+  const root = repo(['src/a.js']);
+  commitName(root, 'b'.repeat(200));
+  assert.deepStrictEqual(listOf(call(root, 'gh pr create')), [`- \`${'b'.repeat(200)}\``, '- `src/a.js`']);
+});
+
+test('when no file name can be listed, only their number is given', () => {
+  const root = repo([]);
+  commitName(root, 'a`b.js');
+  commitName(root, 'c`d.js');
+  assert.deepStrictEqual(listOf(call(root, 'gh pr create')), [leftOut(2)]);
+});
+
+test('names that are not listed do not count toward the rest of a long list', () => {
+  const root = repo([]);
+  for (let i = 0; i < 52; i++) fs.writeFileSync(path.join(root, `f${i}.js`), 'x');
+  git(root, 'add', '.');
+  commitName(root, 'a`b.js');
+  const list = listOf(call(root, 'gh pr create'));
+  assert.strictEqual(list.length, 52);
+  assert.deepStrictEqual(list.slice(50), ['- +2 more', leftOut(1)]);
 });
 
 /**
@@ -125,9 +175,9 @@ test('git runs three times for gh pr create, and not at all for unrelated comman
   assert.strictEqual(fs.readFileSync(log, 'utf8').trim().split('\n').length, 3);
 });
 
-test('a git that hangs ends in no output', { skip: process.platform === 'win32' }, () => {
+test('a git that hangs and ignores the request to stop ends in no output', { skip: process.platform === 'win32' }, () => {
   const bin = tmpDir();
-  fs.writeFileSync(path.join(bin, 'git'), '#!/bin/sh\nexec sleep 30\n', { mode: 0o755 });
+  fs.writeFileSync(path.join(bin, 'git'), '#!/bin/sh\ntrap "" TERM\nexec sleep 30\n', { mode: 0o755 });
   const started = Date.now();
   assert.strictEqual(call(repo(), 'gh pr create', { PATH: `${bin}${path.delimiter}${process.env.PATH}` }), null);
   assert.ok(Date.now() - started < 8000);
@@ -146,6 +196,12 @@ test('a body without the heading, or one that cannot be read, still gets the sec
   for (const flags of ['--body "Mentions Impact in prose"', '--body "#### Impact"', '--body-file missing.md', '--body-file -', '--body-file .']) {
     assert.match(call(root, `gh pr create ${flags}`), /## Impact/, flags);
   }
+});
+
+test('a named pipe as the body file is not read', { skip: process.platform === 'win32' }, () => {
+  const root = repo();
+  execFileSync('mkfifo', [path.join(root, 'pipe')]);
+  assert.match(call(root, 'gh pr create --body-file pipe'), /## Impact/);
 });
 
 test('once per project and branch in a session', () => {

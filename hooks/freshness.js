@@ -50,6 +50,8 @@ function git(root, args) {
     cwd: __dirname,
     env: { ...process.env, GIT_NO_LAZY_FETCH: '1' },
     timeout,
+    // git could ignore the default signal. These commands only read, so there is nothing to clean up.
+    killSignal: 'SIGKILL',
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
   }).trim();

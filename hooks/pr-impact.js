@@ -6,6 +6,9 @@ const { git } = require('./freshness');
 const { absolute, projectRoot } = require('./lib');
 
 const MAX_FILES = 50;
+const MAX_NAME_LENGTH = 200;
+/** A backtick, a control or format character, or a line or paragraph separator, which would end the list item or hide text in it. */
+const UNLISTABLE = /[`\p{C}\p{Zl}\p{Zp}]/u;
 const BODY_FILE_CAP = 64 * 1024;
 const IMPACT_HEADING = /^ {0,3}#{1,3}[ \t]+Impact[ \t]*#*[ \t]*$/im;
 const ORIGIN = 'refs/remotes/origin/';
@@ -56,9 +59,13 @@ function refsOf(pr, dir) {
   return { branch, base: hasWanted ? wanted : pr.base || 'main' };
 }
 
+/** The section for `files`. The names come from the repository, so one that is not plain, short text is counted instead of listed. */
 function sectionText(files) {
-  const shown = files.slice(0, MAX_FILES).map((file) => `- \`${file}\``);
-  if (files.length > MAX_FILES) shown.push(`- +${files.length - MAX_FILES} more`);
+  const listable = files.filter((file) => file.length <= MAX_NAME_LENGTH && !UNLISTABLE.test(file));
+  const shown = listable.slice(0, MAX_FILES).map((file) => `- \`${file}\``);
+  if (listable.length > MAX_FILES) shown.push(`- +${listable.length - MAX_FILES} more`);
+  const leftOut = files.length - listable.length;
+  if (leftOut > 0) shown.push(`- ${leftOut} not listed, because the name is too long or has special characters`);
   return [
     'This PR has no Impact section. Add the section below to the PR body, for example with `gh pr edit`.',
     'Fill in the dependents of each changed file with code_intel api.getDependents.',

@@ -21,6 +21,9 @@ function tmpDir() {
   return dir;
 }
 
+/** A path as a user writes it in a shell line, where a backslash would be an escape. */
+const posix = (file) => file.split(path.sep).join('/');
+
 /** A recorded-style hook input, `<host>/<name>`, for a project at `root`. */
 function fixture(name, root = '/work/project') {
   const text = fs.readFileSync(path.join(__dirname, 'fixtures', `${name}.json`), 'utf8');
@@ -87,6 +90,7 @@ function runHook(name, input, env = {}) {
     input: typeof input === 'string' ? input : JSON.stringify(input),
     env: hookEnv(env),
     encoding: 'utf8',
+    timeout: 15000,
   });
   if (result.status !== 0 || result.stderr !== '') throw new Error(`exit ${result.status}: ${result.stderr}`);
   if (result.stdout.includes(KEY)) throw new Error('the hook printed the access key');
@@ -115,4 +119,4 @@ function shell(root, command, host = 'copilot') {
   return input;
 }
 
-module.exports = { KEY, KEY_FILE, commitFile, contextOf, fixture, git, homeWithKeyFile, hookEnv, project, runHook, session, shell, tmpDir };
+module.exports = { KEY, KEY_FILE, commitFile, contextOf, fixture, git, homeWithKeyFile, hookEnv, posix, project, runHook, session, shell, tmpDir };
