@@ -17,9 +17,9 @@ const NETWORK_PATH = /^[\\/]{2}/;
  * Approves a call to this plugin's own code_intel tool and has no opinion on
  * any other call. The tool runs short scripts that the agent writes, inside the
  * MCP server. The server limits them, but its sandbox is not a security
- * boundary: a script written to break out could read what the server can read,
- * including the access key (docs/code-mode/SANDBOX-SECURITY.md in
- * constellation-mcp).
+ * boundary: a script written to break out could do anything the server can do on
+ * the user's machine: read their files and access key, run programs, change
+ * files and send data (docs/code-mode/SANDBOX-SECURITY.md in constellation-mcp).
  *
  * There is also no opinion when the project's constellation.json names an
  * address the user did not choose or cannot be used, or when `cwd`, which says

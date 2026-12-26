@@ -60,7 +60,7 @@ Set these in the environment your client starts from. A client may choose not to
 
 Clients usually ask before each MCP tool call. In Copilot CLI, this plugin approves calls to its own `code_intel` tool. It has no opinion on any other tool, also not on one with a similar name or on another server. Deny rules and organization policies still apply.
 
-**What you approve:** `code_intel` runs short scripts that the agent writes, inside the MCP server on your machine. The server limits what they can do, but its sandbox is [not a security boundary](https://github.com/ShiftinBits/constellation-mcp/blob/main/docs/code-mode/SANDBOX-SECURITY.md): a script written to break out could read what the server can read, including your access key.
+**What you approve:** `code_intel` runs short scripts that the agent writes, inside the MCP server on your machine. The server limits what they can do, but its sandbox is [not a security boundary](https://github.com/ShiftinBits/constellation-mcp/blob/main/docs/code-mode/SANDBOX-SECURITY.md): a script written to break out could do anything the server can do on your machine: read your files and access key, run programs, change files and send data.
 
 A call is not approved, so your client asks as usual, when the project's `constellation.json` names a server other than the default one or the one in your `CONSTELLATION_API_URL`, because your access key could be sent there. The same applies when that file can't be used, or when the call is for a project on a network path such as `\\server\share`.
 
