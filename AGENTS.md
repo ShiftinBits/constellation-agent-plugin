@@ -11,7 +11,7 @@ The portable Constellation plugin, on [Agent Plugins 1.1](https://github.com/age
   - `tools.js`: every host-specific tool name and input field.
   - `access.js`: whether there is an access key, and whether the project's server is one the user chose.
   - `classify.js`: what a shell line does. `freshness.js`: the stale index note. `pr-impact.js`: the pull request note. `lib.js`: input, output, paths and session state.
-- `test/`: tests, with one folder of hook inputs per host in `test/fixtures/`. The Copilot inputs were recorded in Copilot CLI 1.0.129. The others were written from the hosts' docs and the specification.
+- `test/`: tests, with one folder of hook inputs per host in `test/fixtures/`. The Copilot inputs were recorded in Copilot CLI 1.0.129. The others were written from the hosts' docs and the specification; the few names that no docs give are assumptions, and `tools.js` marks them.
 - `scripts/validate-schemas.js`: checks the configuration and the fixtures against the official schemas.
 
 ## Commands
