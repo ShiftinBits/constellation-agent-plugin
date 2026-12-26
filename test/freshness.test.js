@@ -1,12 +1,15 @@
 'use strict';
 
-const { test } = require('node:test');
+const { mock, test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 
 const { COMMIT, envelopeOf, freshnessNotice, localState } = require('../hooks/freshness');
 const { commitFile, git, project, tmpDir } = require('./helpers');
+
+// The clock stands still, so the git calls of these tests don't use up the time that one hook run has for git.
+mock.method(Date, 'now', () => 0);
 
 test('envelopeOf reads structuredContent, a text block, or plain text', () => {
   const body = { success: true, asOfCommit: 'abc1234' };
