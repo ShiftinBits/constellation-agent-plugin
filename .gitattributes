@@ -1,0 +1,2 @@
+# The skill check in CI compares bytes, so a Windows checkout must not convert these to CRLF.
+skills/** text eol=lf
