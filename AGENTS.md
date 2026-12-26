@@ -43,4 +43,5 @@ The skills come from `constellation-mcp`, at the commit in `skills.lock.json`. T
 - **Never output the access key,** the content of its file, or a project's `apiUrl`, which can hold a password or text aimed at the model.
 - **Approve only our own tool.** Compare whole names, never parts or patterns. If a host doesn't say which server a call goes to, or another server can produce the same name, don't approve. Never approve a call that would send the key to a server the user didn't choose.
 - **Keep `access.js` in step** with `src/config/access-key.ts` and `config-cache.ts` in `constellation-mcp`.
+- **Never start a program in the user's project.** Windows looks for it there first, so a cloned repo could supply its own `git.exe`. Use `git()` from `freshness.js`.
 - **Test new host behavior** in the real host, or say in `tools.js` that it comes from the docs.

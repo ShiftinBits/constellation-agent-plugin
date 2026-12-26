@@ -65,3 +65,20 @@ test('freshnessNotice is quiet when HEAD is the indexed commit or git fails', ()
   assert.strictEqual(freshnessNotice(root, state, () => ({ head: 'abcdef0123', behind: 0 })), null);
   assert.strictEqual(freshnessNotice(root, state, () => null), null);
 });
+
+test('a program named git in the project never runs', () => {
+  const root = project();
+  const marker = path.join(root, 'ran');
+  fs.writeFileSync(path.join(root, 'git'), `#!/bin/sh\ntouch "${marker}"\n`, { mode: 0o755 });
+  fs.writeFileSync(path.join(root, 'git.exe'), 'not a program');
+  const head = git(root, 'rev-parse', 'HEAD');
+  const PATH = process.env.PATH;
+  // Windows looks in the working directory by itself; elsewhere a relative entry does the same.
+  process.env.PATH = `.${path.delimiter}${PATH}`;
+  try {
+    assert.strictEqual(localState(root, 'abc1234')?.head, head);
+  } finally {
+    process.env.PATH = PATH;
+  }
+  assert.strictEqual(fs.existsSync(marker), false);
+});

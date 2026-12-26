@@ -45,8 +45,9 @@ function git(root, args) {
   if (gitDeadline === undefined) gitDeadline = Date.now() + GIT_BUDGET_MS;
   const timeout = gitDeadline - Date.now();
   if (timeout <= 0) throw new Error('out of time');
-  return execFileSync('git', [...GIT, ...args], {
-    cwd: root,
+  // Not started in the project: Windows would run a git.exe it finds there.
+  return execFileSync('git', ['-C', root, ...GIT, ...args], {
+    cwd: __dirname,
     env: { ...process.env, GIT_NO_LAZY_FETCH: '1' },
     timeout,
     encoding: 'utf8',
