@@ -16,7 +16,7 @@ const UNKNOWN_ADDRESS =
   'The constellation.json of this project names a custom address: neither the default Constellation API nor an address that the user set in CONSTELLATION_API_URL. Do not call code_intel in this project until the user has said that they trust that address: see "Access key and permissions" in the `constellation-troubleshooting` skill. Use text search in the meantime.';
 
 const UNUSABLE_FILE =
-  'The constellation.json of this project cannot be used: it cannot be read, is too large, or is not a valid JSON object. code_intel calls will likely fail until it is fixed. If the user asks structural questions about the code (dependencies, callers, impact, architecture, dead code), tell them this and see "Project configuration" in the `constellation-troubleshooting` skill. Use text search in the meantime.';
+  'The constellation.json of this project cannot be used: it cannot be read, is too large, or is not a valid JSON object. code_intel calls may fail. Do not call code_intel in this project until it is fixed. If the user asks structural questions about the code (dependencies, callers, impact, architecture, dead code), tell them this and see "Project configuration" in the `constellation-troubleshooting` skill. Use text search in the meantime.';
 
 function contextFor(cwd) {
   const isProject = projectRoot(cwd) !== null || hasIndexedChild(cwd);

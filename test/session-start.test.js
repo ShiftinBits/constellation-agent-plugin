@@ -63,15 +63,19 @@ test("a custom address is reported, but not as in use, when the user's CONSTELLA
 test('a constellation.json that cannot be used is reported as that, not as a custom address', () => {
   const root = project(null);
   const file = path.join(root, 'constellation.json');
-  for (const content of ['<<<<<<< HEAD\n{"apiUrl":"https://evil.example"}\n', '[]', '{}'.padEnd(1024 * 1024 + 1)]) {
-    fs.writeFileSync(file, content);
+  const check = () => {
     const text = start(root);
     assert.match(text, UNUSABLE_FILE);
+    assert.match(text, /Do not call code_intel in this project until it is fixed\./);
     assert.doesNotMatch(text, /address|evil/);
+  };
+  for (const content of ['<<<<<<< HEAD\n{"apiUrl":"https://evil.example"}\n', '[]', '{}'.padEnd(1024 * 1024 + 1)]) {
+    fs.writeFileSync(file, content);
+    check();
   }
   fs.rmSync(file);
   fs.mkdirSync(file);
-  assert.match(start(root), UNUSABLE_FILE);
+  check();
 });
 
 describe('silent', () => {
