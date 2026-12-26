@@ -2,6 +2,7 @@
 
 const { afterEach, beforeEach, test } = require('node:test');
 const assert = require('node:assert');
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -15,6 +16,14 @@ beforeEach(() => {
 });
 afterEach(() => {
   delete process.env.PLUGIN_DATA;
+});
+
+test('a handler that throws, at once or later, means no output and exit code 0', () => {
+  const file = JSON.stringify(path.join(__dirname, '..', 'hooks', 'lib.js'));
+  for (const handler of ["() => { throw new Error('x'); }", "async () => { throw new Error('x'); }", "() => { setTimeout(() => { throw new Error('x'); }); }"]) {
+    const { status, stdout, stderr } = spawnSync(process.execPath, ['-e', `require(${file}).runHook(${handler})`], { input: '{}', encoding: 'utf8' });
+    assert.deepStrictEqual({ status, stdout, stderr }, { status: 0, stdout: '', stderr: '' }, handler);
+  }
 });
 
 test('projectRoot and gitRoot find the nearest entry walking up', () => {

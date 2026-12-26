@@ -68,10 +68,11 @@ test('freshnessNotice is quiet when HEAD is the indexed commit or git fails', ()
 
 test('a program named git in the project never runs', () => {
   const root = project();
+  // Read before the fake programs exist, because this helper does start git in the project.
+  const head = git(root, 'rev-parse', 'HEAD');
   const marker = path.join(root, 'ran');
   fs.writeFileSync(path.join(root, 'git'), `#!/bin/sh\ntouch "${marker}"\n`, { mode: 0o755 });
   fs.writeFileSync(path.join(root, 'git.exe'), 'not a program');
-  const head = git(root, 'rev-parse', 'HEAD');
   const PATH = process.env.PATH;
   // Windows looks in the working directory by itself; elsewhere a relative entry does the same.
   process.env.PATH = `.${path.delimiter}${PATH}`;

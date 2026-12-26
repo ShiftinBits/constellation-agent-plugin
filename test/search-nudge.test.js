@@ -5,7 +5,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const { fixture, homeWithKeyFile, project, session, shell, tmpDir } = require('./helpers');
+const { fixture, homeWithKeyFile, posix, project, session, shell, tmpDir } = require('./helpers');
 
 const NUDGE = /`UserService` looks like a symbol/;
 
@@ -45,7 +45,7 @@ for (const command of ['rg "connection refused"', 'grep -r TODO', 'ls -la', 'cat
 
 test('a search outside an indexed project gives nothing', () => {
   const root = project();
-  assert.strictEqual(session()(shell(root, `grep -rn UserService ${tmpDir()}`)), null);
+  assert.strictEqual(session()(shell(root, `grep -rn UserService ${posix(tmpDir())}`)), null);
   assert.strictEqual(session()(shell(project(null), 'rg UserService')), null);
 });
 
