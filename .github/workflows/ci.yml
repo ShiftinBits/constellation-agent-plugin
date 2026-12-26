@@ -19,17 +19,36 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: "24"
 
       - name: Run tests
         run: npm test
+
+  # A job of its own, so that nothing the tests do can change these results.
+  package:
+    name: Check the package (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "24"
 
       - name: Read the locked constellation-mcp commit
         id: skills
@@ -40,7 +59,7 @@ jobs:
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
 
       - name: Checkout constellation-mcp
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           repository: ShiftinBits/constellation-mcp
           ref: ${{ steps.skills.outputs.commit }}
@@ -54,14 +73,15 @@ jobs:
         env:
           COMMIT: ${{ steps.skills.outputs.commit }}
         run: |
-          git -C .ci/constellation-mcp merge-base --is-ancestor "$COMMIT" origin/main ||
+          git -C .ci/constellation-mcp merge-base --is-ancestor "$COMMIT" refs/remotes/origin/main ||
             { echo "The commit in skills.lock.json is not on the main branch of constellation-mcp"; exit 1; }
 
+      # Before anything from npm is installed.
       - name: Check the generated skills
         run: node .ci/constellation-mcp/scripts/export-skills.mjs --host agent-plugin --out skills --check
 
       - name: Checkout the Agent Plugins schemas
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           repository: agentplugins/agent-plugins-spec
           ref: 3d00b03add3144cf21697ece5b233cb2af41d886 # v1.1.0
@@ -69,7 +89,7 @@ jobs:
           persist-credentials: false
 
       - name: Install the schema validator
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Validate the configuration and fixtures
         run: npm run validate -- .ci/agent-plugins-spec/schemas/1.1.0
