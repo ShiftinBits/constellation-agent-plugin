@@ -6,10 +6,15 @@
  * standard, so every host-specific name lives here.
  *
  * Copilot CLI   `<server>-<tool>` plus an `mcp` profile. Observed in 1.0.129.
- * Antigravity   `call_mcp_tool` with ServerName and ToolName, where a plugin's
- *               server is named `<plugin>_<server>`. It sends no profiles.
- *               From its docs, not observed.
+ * Antigravity   `call_mcp_tool` with ServerName and ToolName, or
+ *               `mcp_<server>_<tool>`. It sends no profiles. From its docs, not
+ *               observed. Assumption: a plugin's server is named
+ *               `<plugin>_<server>`, which its docs say only for plugins in its
+ *               own format.
  * Grok Build    `MCP:<tool>`, without the server. From its docs, not observed.
+ *
+ * Names marked as assumptions below are in no docs either. If one is wrong, the
+ * search reminder does not appear in that host.
  */
 
 const { isRecord } = require('./lib');
@@ -17,8 +22,7 @@ const { isRecord } = require('./lib');
 const TOOL = 'code_intel';
 const COPILOT_NAME = 'constellation-code_intel';
 const ANTIGRAVITY_MCP_TOOL = 'call_mcp_tool';
-const ANTIGRAVITY_SERVER = 'constellation_constellation';
-const ANTIGRAVITY_EAGER_NAME = `mcp_${ANTIGRAVITY_SERVER}_${TOOL}`;
+const ANTIGRAVITY_EAGER_NAME = `mcp_constellation_constellation_${TOOL}`;
 const GROK_NAME = `MCP:${TOOL}`;
 const ANTIGRAVITY_SHELL = 'run_command';
 
@@ -27,9 +31,9 @@ const SEARCH_TOOLS = new Map([
   // Copilot CLI; the name depends on the model. `paths` is one path or a list.
   ['grep', { pattern: 'pattern', paths: ['paths', 'path'] }],
   ['rg', { pattern: 'pattern', paths: ['paths', 'path'] }],
-  // Grok Build
+  // Grok Build. Assumption: the field names.
   ['Grep', { pattern: 'pattern', paths: ['path'] }],
-  // Antigravity
+  // Antigravity. Assumption: the tool name and the field names.
   ['grep_search', { pattern: 'Query', paths: ['SearchPath'] }],
 ]);
 
@@ -41,24 +45,18 @@ function profileInput(input, name) {
 
 /**
  * The arguments of a call to this plugin's own code_intel tool, or null when
- * the call is anything else or the host does not say which server it goes to.
+ * the call is anything else. Used to approve calls, so it knows only Copilot:
+ * Grok Build does not say which server a call goes to, and Antigravity asks the
+ * user whatever a hook returns, according to its docs.
  *
  * Compares whole names only. Copilot joins server and tool with `-`, which
  * both may contain, so its name counts only together with the tool name from
  * the profile: what is left can then only be the server `constellation`.
- * Antigravity also has an eager form, `mcp_<server>_<tool>`. It is left out,
- * because a server `constellation` with a tool `constellation_code_intel`
- * would get the same name as ours.
  */
 function ownCodeIntelCall(input) {
   const mcp = profileInput(input, 'mcp');
-  if (mcp !== null) {
-    return input.tool_name === COPILOT_NAME && mcp.name === TOOL && isRecord(mcp.arguments) ? mcp.arguments : null;
-  }
-  const native = input.tool_input;
-  if (input.tool_profile !== undefined || input.tool_name !== ANTIGRAVITY_MCP_TOOL || !isRecord(native)) return null;
-  const isOurs = native.ServerName === ANTIGRAVITY_SERVER && native.ToolName === TOOL;
-  return isOurs && isRecord(native.Arguments) ? native.Arguments : null;
+  const isOurs = mcp !== null && input.tool_name === COPILOT_NAME && mcp.name === TOOL;
+  return isOurs && isRecord(mcp.arguments) ? mcp.arguments : null;
 }
 
 /**

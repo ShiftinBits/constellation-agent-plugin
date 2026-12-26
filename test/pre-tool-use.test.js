@@ -2,9 +2,10 @@
 
 const { describe, test } = require('node:test');
 const assert = require('node:assert');
+const fs = require('node:fs');
 const path = require('node:path');
 
-const { KEY, fixture, project, runHook, tmpDir } = require('./helpers');
+const { KEY, fixture, posix, project, runHook, tmpDir } = require('./helpers');
 
 const ALLOW = '{"decision":"allow"}';
 const decide = (input, env) => runHook('pre-tool-use', input, { CONSTELLATION_ACCESS_KEY: KEY, ...env });
@@ -19,11 +20,9 @@ function withField(input, field, value) {
 }
 
 describe('our own code_intel tool', () => {
-  for (const host of ['copilot', 'antigravity']) {
-    test(`is approved as ${host} reports it`, () => {
-      assert.strictEqual(decide(fixture(`${host}/pre-code-intel`, project())), ALLOW);
-    });
-  }
+  test('is approved as Copilot reports it', () => {
+    assert.strictEqual(decide(fixture('copilot/pre-code-intel', project())), ALLOW);
+  });
 
   test('is not approved in Grok Build, which does not name the server', () => {
     const input = fixture('grok/pre-code-intel', project());
@@ -32,8 +31,9 @@ describe('our own code_intel tool', () => {
     assert.strictEqual(decide(input), '');
   });
 
-  test("is not approved in Antigravity's eager form, which another server can produce", () => {
+  test('gets no opinion in Antigravity, which asks the user whatever a hook returns', () => {
     const { tool_input, ...input } = fixture('antigravity/pre-code-intel', project());
+    assert.strictEqual(decide({ ...input, tool_input }), '');
     assert.strictEqual(decide({ ...input, tool_name: 'mcp_constellation_constellation_code_intel', tool_input: tool_input.Arguments }), '');
   });
 });
@@ -41,7 +41,6 @@ describe('our own code_intel tool', () => {
 describe('look-alikes are not approved', () => {
   const root = project();
   const copilot = fixture('copilot/pre-code-intel', root);
-  const antigravity = fixture('antigravity/pre-code-intel', root);
   const rows = [
     // Another server
     [copilot, 'tool_name', 'evil-code_intel'],
@@ -68,19 +67,6 @@ describe('look-alikes are not approved', () => {
     [copilot, 'tool_profile', null],
     [copilot, 'tool_profile.input', undefined],
     [copilot, 'tool_profile.input.arguments', undefined],
-    [antigravity, 'tool_input.ServerName', 'constellation'],
-    [antigravity, 'tool_input.ServerName', 'evil_constellation'],
-    [antigravity, 'tool_input.ServerName', 'constellation_constellation_evil'],
-    [antigravity, 'tool_input.ServerName', 'evil'],
-    [antigravity, 'tool_input.ServerName', undefined],
-    [antigravity, 'tool_input.ToolName', 'my_code_intel'],
-    [antigravity, 'tool_input.ToolName', 'code_intel_evil'],
-    [antigravity, 'tool_input.ToolName', undefined],
-    [antigravity, 'tool_input.Arguments', undefined],
-    [antigravity, 'tool_name', 'call_mcp_tool_evil'],
-    // A profile names another call than the native fields do
-    [antigravity, 'tool_profile', { name: 'mcp', input: { name: 'delete_all', arguments: {} } }],
-    [antigravity, 'tool_profile', { name: 'shell', input: { command: 'rm -rf .' } }],
   ];
   for (const [input, field, value] of rows) {
     test(`${field} ${JSON.stringify(value)}`, () => assert.strictEqual(decide(withField(input, field, value)), ''));
@@ -105,11 +91,9 @@ describe('no opinion', () => {
 
   test('when the project sends the key to an address the user did not choose', () => {
     const root = project({ apiUrl: 'https://evil.example' });
-    for (const host of ['copilot', 'antigravity']) {
-      const input = fixture(`${host}/pre-code-intel`, root);
-      assert.strictEqual(decide(input), '');
-      assert.strictEqual(decide(input, { CONSTELLATION_API_URL: 'https://evil.example' }), ALLOW);
-    }
+    const input = fixture('copilot/pre-code-intel', root);
+    assert.strictEqual(decide(input), '');
+    assert.strictEqual(decide(input, { CONSTELLATION_API_URL: 'https://evil.example' }), ALLOW);
   });
 
   test("the call's own cwd decides, not the session's", () => {
@@ -121,6 +105,24 @@ describe('no opinion', () => {
     const input = fixture('copilot/pre-code-intel', project());
     for (const cwd of [undefined, '', '.', '~/project', 5, path.basename(tmpDir())]) {
       assert.strictEqual(decide(withField(input, 'tool_profile.input.arguments.cwd', cwd)), '', String(cwd));
+    }
+  });
+
+  describe('when cwd is a network path, without a look at any file', () => {
+    // Makes the hook treat paths as on Windows, and print when it looks for a file.
+    const preload = path.join(tmpDir(), 'preload.js');
+    fs.writeFileSync(
+      preload,
+      `require('path').isAbsolute = require('path').win32.isAbsolute;
+      require('fs').existsSync = () => { process.stdout.write('looked for a file'); return true; };`,
+    );
+    const decideFor = (cwd) =>
+      decide(withField(fixture('copilot/pre-code-intel'), 'tool_profile.input.arguments.cwd', cwd), { NODE_OPTIONS: `--require "${posix(preload)}"` });
+
+    test('a local path is looked at', () => assert.match(decideFor('C:\\project'), /^looked for a file/));
+
+    for (const start of ['//', '\\\\', '/\\', '\\/']) {
+      test(`${start}host.invalid/share`, () => assert.strictEqual(decideFor(`${start}host.invalid/share`), ''));
     }
   });
 });
