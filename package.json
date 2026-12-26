@@ -1,0 +1,12 @@
+{
+	"name": "constellation-agent-plugin",
+	"private": true,
+	"license": "AGPL-3.0",
+	"scripts": {
+		"test": "node --test \"test/*.test.js\"",
+		"validate": "node scripts/validate-schemas.js"
+	},
+	"devDependencies": {
+		"ajv": "8.20.0"
+	}
+}

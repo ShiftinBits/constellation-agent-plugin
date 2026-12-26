@@ -1,0 +1,11 @@
+{
+  "hook_event_name": "PostToolUse",
+  "session_id": "session-1",
+  "cwd": "/work/project",
+  "tool_use_id": "call-4",
+  "tool_name": "read_file",
+  "tool_input": {
+    "Path": "/work/project/src/a.ts"
+  },
+  "tool_result": "export class UserService {}"
+}

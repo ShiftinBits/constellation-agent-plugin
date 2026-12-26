@@ -1,0 +1,12 @@
+{
+  "hook_event_name": "PostToolUse",
+  "session_id": "session-1",
+  "cwd": "/work/project",
+  "tool_use_id": "call-3",
+  "tool_name": "grep_search",
+  "tool_input": {
+    "Query": "UserService",
+    "SearchPath": "/work/project/src"
+  },
+  "tool_result": "src/a.ts"
+}

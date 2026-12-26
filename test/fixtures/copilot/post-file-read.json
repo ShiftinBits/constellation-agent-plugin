@@ -1,0 +1,50 @@
+{
+  "hook_event_name": "PostToolUse",
+  "session_id": "session-1",
+  "cwd": "/work/project",
+  "tool_use_id": "call-4",
+  "tool_name": "view",
+  "tool_input": {
+    "path": "/work/project/src/a.ts"
+  },
+  "tool_result": {
+    "resultType": "success",
+    "textResultForLlm": "export class UserService {}\n",
+    "toolTelemetry": {
+      "properties": {
+        "command": "view",
+        "options": "{\"truncateBasedOn\":\"tokenCount\",\"truncateStyle\":\"middle\"}",
+        "inputs": "[\"path\",\"command\"]",
+        "resolvedPathAgainstCwd": "false",
+        "fileExtension": "[\".ts\"]",
+        "viewType": "file",
+        "permission_decided_by": "approve_all",
+        "permission_mode": "manual"
+      },
+      "metrics": {
+        "resultLength": 28,
+        "resultForLlmLength": 28,
+        "context_token_limit": 168000,
+        "context_current_tokens": 15285,
+        "auto_approved_permissions": 1
+      },
+      "restrictedProperties": {}
+    },
+    "sessionLog": "\ndiff --git a/work/project/src/a.ts b/work/project/src/a.ts\nindex 0000000..0000000 100644\n--- a/work/project/src/a.ts\n+++ b/work/project/src/a.ts\n@@ -1,2 +1,2 @@\n export class UserService {}\n \n",
+    "skipLargeOutputProcessing": true
+  },
+  "tool_profile": {
+    "name": "file.read",
+    "input": {
+      "path": "/work/project/src/a.ts"
+    },
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "export class UserService {}\n"
+        }
+      ]
+    }
+  }
+}

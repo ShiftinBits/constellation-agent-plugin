@@ -1,51 +1,39 @@
 ---
 name: architecture-overview
-description: This skill should be used when the user asks for a high-level overview of the codebase, "explain the architecture", "what does this codebase look like", "how is this project structured", "what languages are used", or wants a quick mental model of a project's structure and size.
+description: Use to explain how a codebase is structured, or to get oriented in an unfamiliar project. Covers its size, languages, most connected files and main packages. Triggers include "explain the architecture", "how is this project structured" and "what languages are used". Not for searching literal text.
 ---
+
+<!-- Generated from the skills in constellation-mcp by scripts/export-skills.mjs. Do not edit. -->
 
 # Architecture Overview
 
-Retrieve a high-level architectural overview of the codebase using the Constellation `code_intel` tool (from the `constellation` MCP server).
+Give the user a quick mental model of the codebase with the `code_intel` tool.
 
-## How to Run
+## Get the overview
 
 Call the `code_intel` tool with this code:
 
 ```javascript
-const result = await api.getArchitectureOverview({ includeMetrics: true, includeModuleGraph: false });
-return result;
+return await api.getArchitectureOverview({});
 ```
 
-## Presenting Results
+If `metadata.totalFiles` is 0, the branch has not been indexed. Say so, and suggest running `constellation index`.
 
-1. **Project Summary**
-   - Primary language (`result.data.metadata.primaryLanguage`) and detected frameworks (`result.data.metadata.frameworks`)
-   - Total files (`result.data.metadata.totalFiles`) and total symbols (`result.data.structure.symbols.total`)
+## Report
 
-2. **Language Distribution**
-   - For each language in `result.data.metadata.languages`, show:
-     - Language name (`language`)
-     - File count (`fileCount`)
-     - Percentage of codebase (`percentage`)
+The tool puts these fields under `result`:
 
-3. **Symbol Breakdown**
-   - Top 10 symbol kinds from `result.data.structure.symbols.byKind` (functions, classes, interfaces, etc.) with counts
-   - Exported symbol count (`result.data.structure.symbols.exported`)
+1. **Project**: `metadata.primaryLanguage`, `metadata.totalFiles` and `structure.symbols.total`
+2. **Languages**: `language`, `fileCount` and `percentage` for each entry in `metadata.languages`
+3. **Symbols**: the ten most common kinds in `structure.symbols.byKind` with their counts, and `structure.symbols.exported`
+4. **Hotspots**: `path`, `incomingCount` and `outgoingCount` for each of `dependencies.internal.mostConnectedFiles`. These are the hub files, and only the top five
+5. **Packages**: `name` and `usageCount` for each of `dependencies.external.topPackages`, which holds only the ten most used
+6. **Observations**, if useful: mostly functions or mostly classes, how the languages are split, or many connections through a few files
 
-4. **Dependency Hotspots**
-   - Most connected files from `result.data.dependencies.internal.mostConnectedFiles` (path, incoming/outgoing counts); these are the hub modules of the codebase
-   - Top external packages from `result.data.dependencies.external.topPackages`
+Keep it short and easy to scan.
 
-5. **Quality Metrics** (only if `result.data.metrics` is present)
-   - Average complexity and high-complexity count (`metrics.complexity`)
-   - Maintainability score and issues (`metrics.maintainability`)
-   - Test coverage percentage if available (`metrics.testCoverage`)
+## If the call fails
 
-6. **Observations** (optional insights)
-   - Note if it's heavily function-based vs class-based
-   - Multi-language codebase characteristics
-   - Concentration of connections in a few hub files
+For `AUTH_ERROR` and `PROJECT_NOT_INDEXED`, use the `constellation-troubleshooting` skill, because the steps in `error.guidance` aren't enough for these.
 
-Keep the output concise and scannable. Focus on giving a quick mental model of the codebase structure.
-
-**If error**, explain the error and provide guidance from the error response. The `constellation-troubleshooting` skill covers error codes in depth.
+For any other error, report `error.code`, `error.message` and the first useful step in `error.guidance`. If the cause is unclear, use the same skill.

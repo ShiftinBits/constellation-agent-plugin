@@ -1,0 +1,13 @@
+{
+  "hook_event_name": "PostToolUse",
+  "session_id": "session-1",
+  "cwd": "/work/project",
+  "tool_use_id": "call-2",
+  "tool_name": "run_command",
+  "tool_input": {
+    "CommandLine": "grep -rn UserService .",
+    "WaitMsBeforeAsync": 5000,
+    "toolSummary": "Search"
+  },
+  "tool_result": "src/a.ts:1:export class UserService {}"
+}

@@ -1,0 +1,15 @@
+{
+  "hook_event_name": "PreToolUse",
+  "session_id": "session-1",
+  "cwd": "/work/project",
+  "tool_use_id": "call-1",
+  "tool_name": "call_mcp_tool",
+  "tool_input": {
+    "ServerName": "constellation_constellation",
+    "ToolName": "code_intel",
+    "Arguments": {
+      "code": "return await api.searchSymbols({ query: 'UserService' });",
+      "cwd": "/work/project"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "hook_event_name": "PostToolUse",
+  "session_id": "session-1",
+  "cwd": "/work/project",
+  "tool_use_id": "call-2",
+  "tool_name": "Shell",
+  "tool_input": {
+    "command": "grep -rn UserService .",
+    "working_directory": "/work/project"
+  },
+  "tool_result": "src/a.ts:1:export class UserService {}",
+  "tool_profile": {
+    "name": "shell",
+    "input": {
+      "command": "grep -rn UserService ."
+    },
+    "result": {
+      "output": "src/a.ts:1:export class UserService {}",
+      "exit_code": 0
+    }
+  }
+}

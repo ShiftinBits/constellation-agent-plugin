@@ -1,0 +1,29 @@
+{
+  "hook_event_name": "PostToolUse",
+  "session_id": "session-1",
+  "cwd": "/work/project",
+  "tool_use_id": "call-3",
+  "tool_name": "grep",
+  "tool_input": {
+    "pattern": "UserService",
+    "paths": "src"
+  },
+  "tool_result": {
+    "textResultForLlm": "src/a.ts",
+    "resultType": "success",
+    "toolTelemetry": {
+      "properties": {
+        "matches_found": "true",
+        "output_mode": "files_with_matches",
+        "sandboxApplied": "false",
+        "search_engine": "ripgrep"
+      },
+      "metrics": {
+        "result_length": 8,
+        "context_token_limit": 168000,
+        "context_current_tokens": 15264,
+        "large_output_threshold_bytes": 20480
+      }
+    }
+  }
+}

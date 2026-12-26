@@ -1,45 +1,75 @@
 ---
 name: dead-code
-description: This skill should be used when the user asks to find dead code, unused code, orphaned exports, "what code is never used", "find unused functions/classes/types", or wants to clean up code that is exported but never imported.
+description: Use to find dead code, unused or orphaned exports, and functions, classes, types or variables that nothing refers to, before a cleanup. Triggers include "find dead code", "what code is never used" and "find unused functions". Not for searching literal text.
 ---
 
-# Dead Code Finder
+<!-- Generated from the skills in constellation-mcp by scripts/export-skills.mjs. Do not edit. -->
 
-Find exported code that is never imported or used anywhere in the codebase, using the Constellation `code_intel` tool (from the `constellation` MCP server).
+# Dead Code
 
-## How to Run
+Find exported code that nothing in the codebase imports or uses, with the `code_intel` tool.
 
-If the user wants to filter by symbol kind (function, class, type, interface, variable), pass it as `filterByKind`; otherwise call with no filter:
+## Find unused exports
 
-```javascript
-// Unfiltered scan
-const result = await api.findOrphanedCode({});
-return result;
-```
+To check one kind of symbol, set `kind` to `function`, `class`, `type`, `interface`, `constant` or `variable`. `variable` includes constants. Leave it empty to check every kind. Call the `code_intel` tool with this code:
 
 ```javascript
-// Filtered by kind
-const result = await api.findOrphanedCode({ filterByKind: ["function"] });
-return result;
+const kind = "";
+const kinds = kind === "variable" ? ["variable", "constant"] : [kind];
+return await api.findOrphanedCode({ ...(kind ? { filterByKind: kinds } : {}), limit: 100 });
 ```
 
-## Presenting Results
+The result is one page of up to 100 symbols. `summary.totalOrphanedSymbols` is the full count. When `pagination.hasMore` is true, call again with `offset` set to `pagination.nextOffset`, or say that the list is partial.
 
-**If orphaned code is found:**
+## Files that are never checked
 
-1. **Summary**: Total count of orphaned exports, broken down by kind (function, class, etc.)
-2. **Files with Most Orphans**: Group results by file, sorted by count (show top 20)
-3. **For Each File**: List the orphaned symbol names, kinds, and orphan reasons (each result includes `reason` and a `confidence` score; `lineEnd` is present when known)
+An unused export in one of these files is not listed:
 
-**Recommendations to include:**
+- Test files
+- Entry points: `{index,main,server,cli,app,start}.{ts,js,mjs,cjs}` in any folder, and scripts in `bin/` folders
+- Everything in folders that frameworks usually load by themselves, such as `tools/`, `plugins/`, `handlers/`, `commands/`, `middleware/`, `routes/`, `controllers/`, `processors/`, `workers/`, `guards/`, `interceptors/`, `pipes/` and `filters/`
 
-- Review each orphaned export to confirm it's truly unused
-- Some may be entry points or dynamically imported
-- Consider removing confirmed dead code to reduce maintenance burden
-- Focus on files with multiple orphans first
+The folder names count only inside another folder: `src/tools/` is skipped, but a `tools/` folder at the top of the project is checked.
 
-Before actually deleting a candidate, confirm with `api.traceSymbolUsage({ symbolName, filePath })` (see the `impact-analysis` skill).
+## Report
 
-**If no orphans found**, congratulate the user on a clean codebase.
+1. **Summary**: the total number of unused exports. Break it down by kind only when `pagination.hasMore` is false, because you can only count the symbols you received
+2. **Files**: group `orphanedSymbols` by `filePath`, with the files that have the most first (up to 20)
+3. **Symbols**: for each file, the name and kind of each symbol. There is no start line; `lineEnd` is present when known
+4. **Whole files**: anything in `orphanedFiles`, which nothing imports. The list stops at 50 files. When `summary.filesTruncated` is true, say so and give the full count from `summary.totalOrphanedFiles`
 
-**If error**, explain the error and provide guidance from the error response. The `constellation-troubleshooting` skill covers error codes in depth.
+Then add this advice:
+
+- Review each one before removing it. Entry points, dynamic imports and exports meant for other projects can look unused.
+- Start with files that have several unused exports.
+- Some files are never checked, so the list may not be complete. Name the ones that matter in this project.
+
+If both lists are empty, check `resultContext.reason` in the tool's response. `no_matches` means there are no unused exports in the files that were checked. Say it that way. `branch_not_indexed` means the branch has no index yet, so nothing was checked.
+
+## Confirm before deleting
+
+Check each symbol you plan to delete:
+
+```javascript
+const symbolId = "symbol-id"; // `symbolId` from the list
+return await api.traceSymbolUsage({ symbolId });
+```
+
+`summary.totalUsages` should be 0. It doesn't count the classes that implement an interface or the code that depends on a type, so check an interface or type with this code as well:
+
+```javascript
+const symbolId = "symbol-id"; // `symbolId` from the list
+return await api.impactAnalysis({ symbolId, excludeTests: false, excludeGenerated: false });
+```
+
+No entry in `directDependents` should have a `relationshipType` other than `IMPORTS`. An `IMPORTS` entry only shows that a file imports the symbol's file.
+
+Before deleting, search the whole codebase for the symbol's name, including its own file. The list can miss files, and an unused import or a re-export would break too.
+
+For the wider effect of a removal, use the `impact-analysis` skill.
+
+## If the call fails
+
+For `AUTH_ERROR` and `PROJECT_NOT_INDEXED`, use the `constellation-troubleshooting` skill, because the steps in `error.guidance` aren't enough for these.
+
+For any other error, report `error.code`, `error.message` and the first useful step in `error.guidance`. If the cause is unclear, use the same skill.
